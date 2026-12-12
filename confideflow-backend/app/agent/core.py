@@ -1,25 +1,21 @@
-import os
-from openai import OpenAI
+"""
+the orchestration layer:
+       • Owns the “agent loop” for a
+         single turn: take user input →
+         run input guardrails → build the
+         prompt/messages → call client.py
+         → run output guardrails → return
+         a response.
+       • It knows about agent/prompts.py,
+         agent/tools.py, and
+         agent/guardrails/.
+       • It should still be a plain Python
+         module with no FastAPI imports.
+       • The HTTP layer
+         (routers/chat_router.py) will
+         call into services/, and
+         services/ will call into
+         agent/core.py.
 
 
-
-def process_incoming_message(message):
-    # Implement your message processing logic here
-    return f"Processed message: {message}"
-
-client = OpenAI(
-    api_key=os.environ["MOONSHOT_API_KEY"],
-    base_url="https://api.moonshot.ai/v1",
-)
-
-
-print("Key loaded:", bool(os.environ.get("MOONSHOT_API_KEY")))
-
-
-completion = client.chat.completions.create(
-    model="kimi-k3",
-    reasoning_effort="low",
-    messages=[{"role": "user", "content": "Introduce Kimi K3 in one sentence."}],
-)
-
-print(completion.choices[0].message.content)
+"""

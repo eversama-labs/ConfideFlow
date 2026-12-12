@@ -35,10 +35,10 @@ export default function Home() {
 
     try {
       // POST the input to the backend endpoint.
-      const response = await fetch('/process-input', {
+      const response = await fetch('http://localhost:8000/process-input', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ input: userText }),
+        body: JSON.stringify({ chat_input: userText }),
       });
 
       if (!response.ok) {
@@ -57,7 +57,10 @@ export default function Home() {
 
   return (
     <main className="p-6 max-w-xl mx-auto">
-      <h1 className="text-xl font-bold mb-4">Chat</h1>
+      <h1 className="text-xl font-bold mb-4">ConfideFlow</h1>
+
+      <p>Welcome to ConfideFlow :)</p>
+      <p>Let's get things off your mind!</p>
 
       {error && <p className="text-sm text-red-600 mb-2">Error: {error}</p>}
 
