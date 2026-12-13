@@ -17,5 +17,19 @@ the orchestration layer:
          services/ will call into
          agent/core.py.
 
+         
+agent_loop : input -> (input_guardrails) -> client_api -> (output_guardrails) -> output
 
 """
+
+from models import AgentResponse
+from agent.client import get_completion
+# from agent.prompts import SYSTEM_PROMPT
+# from agent.guardrails.input import check_input
+# from agent.guardrails.output import check_output
+# from agent.tools import lookup_resource
+
+
+async def run_turn(user_message: str, 
+                   history: list[dict[str, str]], ) -> AgentResponse:
+    pass

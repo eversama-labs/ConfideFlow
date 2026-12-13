@@ -31,10 +31,16 @@ client = OpenAI(
 print("Key loaded:", bool(os.environ.get("MOONSHOT_API_KEY")))
 
 
-completion = client.chat.completions.create(
-    model="kimi-k3",
-    reasoning_effort="low",
-    messages=[{"role": "user", "content": "Introduce Kimi K3 in one sentence."}],
-)
+MODEL = "kimi-k3"
+
+def get_completion(messages, model, **kwargs):
+    completion = client.chat.completions.create(
+        model=MODEL,
+        reasoning_effort="low",
+        messages=[{"role": "user", "content": messages}],
+    )
+    return completion
+
+
 
 print(completion.choices[0].message.content)
