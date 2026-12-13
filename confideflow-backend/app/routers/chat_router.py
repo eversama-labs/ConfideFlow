@@ -3,7 +3,7 @@
 import asyncio
 import time
 
-from models.chat_model import UserChatModel
+from models.core_models import UserChatModel
 
 from fastapi import APIRouter, Request
 

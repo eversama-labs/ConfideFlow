@@ -33,14 +33,10 @@ print("Key loaded:", bool(os.environ.get("MOONSHOT_API_KEY")))
 
 MODEL = "kimi-k3"
 
-def get_completion(messages, model, **kwargs):
+async def get_completion(messages, model, **kwargs):
     completion = client.chat.completions.create(
         model=MODEL,
         reasoning_effort="low",
-        messages=[{"role": "user", "content": messages}],
+        messages=[messages],
     )
-    return completion
-
-
-
-print(completion.choices[0].message.content)
+    return {"This is a output from the agent": f"The agent responded: {completion}"}
