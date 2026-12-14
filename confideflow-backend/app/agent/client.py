@@ -19,10 +19,10 @@
 """
 
 import os
-from openai import OpenAI
+from openai import AsyncOpenAI
 
 
-client = OpenAI(
+client = AsyncOpenAI(
     api_key=os.environ["MOONSHOT_API_KEY"],
     base_url="https://api.moonshot.ai/v1",
 )
@@ -34,9 +34,9 @@ print("Key loaded:", bool(os.environ.get("MOONSHOT_API_KEY")))
 MODEL = "kimi-k3"
 
 async def get_completion(messages, model, **kwargs):
-    completion = client.chat.completions.create(
+    completion = await client.chat.completions.create(
         model=MODEL,
         reasoning_effort="low",
-        messages=[messages],
+        messages=messages,
     )
-    return {"This is a output from the agent": f"The agent responded: {completion}"}
+    return completion.choices[0].message.content
