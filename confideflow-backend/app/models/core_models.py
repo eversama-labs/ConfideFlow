@@ -18,3 +18,14 @@ class AgentResponse(BaseModel):
     blocked: bool
     escalation_level: CrisisLevel
 
+
+class InputCheckResult(BaseModel):
+    is_safe: bool
+    escalation_level: CrisisLevel
+    sanitized_message: str
+
+
+class OutputCheckResult(BaseModel):
+    is_safe: bool
+    escalation_level: CrisisLevel
+

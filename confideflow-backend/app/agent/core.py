@@ -57,7 +57,7 @@ async def run_turn(user_message: str,
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         *msg_history,
-        {"role": "user", "content": user_message},
+        {"role": "user", "content": input_result.sanitized_message},
     ]
 
     response = await get_completion(messages, model=MODEL, tools=TOOLS)
@@ -92,7 +92,7 @@ async def run_turn(user_message: str,
         )
 
     updated_history = msg_history + [
-        {"role": "user", "content": user_message},
+        {"role": "user", "content": input_result.sanitized_message},
         {"role": "assistant", "content": reply},
     ]
 
