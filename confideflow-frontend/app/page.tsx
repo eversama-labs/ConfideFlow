@@ -26,28 +26,32 @@ export default function Home() {
     event.preventDefault();
     if (!input.trim()) return;
 
-    // Remember what the user typed and clear the input.
     const userText = input;
-    setMessages((prev) => [...prev, { text: userText, fromMe: true }]);
+    const userMessage = { text: userText, fromMe: true };
+
+    const history = messages.map((msg) => ({
+      role: msg.fromMe ? 'user' : 'assistant',
+      content: msg.text,
+    }));
+
+    setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setError(null);
     setLoading(true);
 
     try {
-      // POST the input to the backend endpoint.
-      const response = await fetch('http://localhost:8000/process-input', {
+      const response = await fetch('http://localhost:8000/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_input: userText }),
+        body: JSON.stringify({ chat_input: userText, history }),
       });
 
       if (!response.ok) {
         throw new Error(`Server returned ${response.status}`);
       }
 
-      // Read the response body as text and add it to the chat history.
-      const data = await response.text();
-      setMessages((prev) => [...prev, { text: data, fromMe: false }]);
+      const data = await response.json();
+      setMessages((prev) => [...prev, { text: data.reply, fromMe: false }]);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {

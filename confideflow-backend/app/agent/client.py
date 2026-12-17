@@ -18,29 +18,25 @@
          crisis detection.
 """
 
-import os
-from openai import OpenAI
+from openai import AsyncOpenAI
+
+from app.config import settings
 
 
-client = OpenAI(
-    api_key=os.environ["MOONSHOT_API_KEY"],
-    base_url="https://api.moonshot.ai/v1",
+client = AsyncOpenAI(
+    api_key=settings.moonshot_api_key,
+    base_url=settings.moonshot_base_url,
 )
-
-
-print("Key loaded:", bool(os.environ.get("MOONSHOT_API_KEY")))
 
 
 MODEL = "kimi-k3"
 
-def get_completion(messages, model, **kwargs):
-    completion = client.chat.completions.create(
-        model=MODEL,
+
+async def get_completion(messages, model, tools=None, **kwargs):
+    completion = await client.chat.completions.create(
+        model=model or MODEL,
+        messages=messages,
+        tools=tools,
         reasoning_effort="low",
-        messages=[{"role": "user", "content": messages}],
     )
     return completion
-
-
-
-print(completion.choices[0].message.content)
