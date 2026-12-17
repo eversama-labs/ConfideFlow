@@ -21,12 +21,12 @@ the orchestration layer:
 run_turn(agent response): agent_loop : input -> (input_guardrails) -> client_api -> (output_guardrails) -> output
 
 """
-from models.core_models import AgentResponse, CrisisLevel 
-from agent.client import get_completion, MODEL
-from agent.prompts import SYSTEM_PROMPT
-from agent.guardrails.input import check_input
-from agent.guardrails.output import check_output
-from agent.tools import lookup_resource
+from app.models.core_models import AgentResponse, CrisisLevel
+from app.agent.client import get_completion, MODEL
+from app.agent.prompts import SYSTEM_PROMPT
+from app.agent.guardrails.input import check_input
+from app.agent.guardrails.output import check_output
+from app.agent.tools import lookup_resource
 
 safe_canned_response = """
 I am really concerned about your safety right now, and I want to make sure you get the support you need. Please reach out to people who can help immediately:\n

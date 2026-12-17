@@ -9,6 +9,7 @@ class CrisisLevel(Enum):
 
 class UserChatModel(BaseModel):
     chat_input: str
+    history: list[dict[str, str]] = []
 
 
 class AgentResponse(BaseModel):

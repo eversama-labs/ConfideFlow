@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from models.core_models import CrisisLevel
+from app.models.core_models import CrisisLevel
 
 class InputCheckResult(BaseModel):
     is_safe: bool
