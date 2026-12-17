@@ -32,10 +32,11 @@ client = AsyncOpenAI(
 MODEL = "kimi-k3"
 
 
-async def get_completion(messages, model, **kwargs):
+async def get_completion(messages, model, tools=None, **kwargs):
     completion = await client.chat.completions.create(
         model=model or MODEL,
         messages=messages,
+        tools=tools,
         reasoning_effort="low",
     )
-    return completion.choices[0].message.content
+    return completion

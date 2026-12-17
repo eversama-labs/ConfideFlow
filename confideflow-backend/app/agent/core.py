@@ -17,47 +17,88 @@ the orchestration layer:
          services/ will call into
          agent/core.py.
 
-         
+
 run_turn(agent response): agent_loop : input -> (input_guardrails) -> client_api -> (output_guardrails) -> output
 
 """
+
+import json
+
 from app.models.core_models import AgentResponse, CrisisLevel
 from app.agent.client import get_completion, MODEL
 from app.agent.prompts import SYSTEM_PROMPT
 from app.agent.guardrails.input import check_input
 from app.agent.guardrails.output import check_output
-from app.agent.tools import lookup_resource
+from app.agent.tools import get_resources, log_mood, TOOLS
 
 safe_canned_response = """
-I am really concerned about your safety right now, and I want to make sure you get the support you need. Please reach out to people who can help immediately:\n
-  • Emergency Services: Call 999 or go to your nearest A&E.\n
-  • Samaritans: Call 116 123 fogitr free, 24/7 confidential support.
+I am really concerned about your safety right now, and I want to make sure you get the support you need. Please reach out to people who can help immediately:
+
+  • Emergency Services: Call 999 or go to your nearest A&E.
+  • Samaritans: Call 116 123 for free, 24/7 confidential support.
   • Shout Crisis Text Line: Text SHOUT to 85258 for free 24/7 text support.
 
 You do not have to go through this alone—please contact one of these services right away. """
 
-async def run_turn(user_message: str, 
+
+async def run_turn(user_message: str,
                    msg_history: list[dict[str, str]],) -> AgentResponse:
 
-    agent_reply_history = []
-
     input_result = await check_input(user_message=user_message)
-    
-    if (input_result.is_safe == False) or (input_result.escalation_level != CrisisLevel.NONE):
-        return AgentResponse(reply=safe_canned_response, updated_history=msg_history, blocked=True, escalation_level=input_result.escalation_level)
-    else:
-          messages = [
-               {"role": "system",
-                "content": SYSTEM_PROMPT},
-                *msg_history,
-                {"role": "user", "content": user_message}
-          ]
-          augmented_msg_prompt =  messages
-          returned_from_agent_client = await get_completion(augmented_msg_prompt, model=MODEL)
-          agent_reply_history.append({"role": "assistant", "content": str(returned_from_agent_client)})
-          output_result = await check_output(returned_from_agent_client)
-          if (not output_result.is_safe) or (output_result.escalation_level != CrisisLevel.NONE):
-              return AgentResponse(reply=safe_canned_response, updated_history=agent_reply_history, blocked=True, escalation_level=output_result.escalation_level)
-          
-          return AgentResponse(reply=returned_from_agent_client, updated_history=agent_reply_history, blocked=False, escalation_level=output_result.escalation_level)
 
+    if (input_result.is_safe == False) or (input_result.escalation_level != CrisisLevel.NONE):
+        return AgentResponse(
+            reply=safe_canned_response,
+            updated_history=msg_history,
+            blocked=True,
+            escalation_level=input_result.escalation_level,
+        )
+
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        *msg_history,
+        {"role": "user", "content": user_message},
+    ]
+
+    response = await get_completion(messages, model=MODEL, tools=TOOLS)
+
+    if response.choices[0].message.tool_calls:
+        messages.append(response.choices[0].message)
+        for tool_call in response.choices[0].message.tool_calls:
+            name = tool_call.function.name
+            args = json.loads(tool_call.function.arguments)
+            if name == "log_mood":
+                result = await log_mood(**args)
+            elif name == "get_resources":
+                result = await get_resources(**args)
+            else:
+                result = "Unknown tool"
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tool_call.id,
+                "content": result,
+            })
+        response = await get_completion(messages, model=MODEL, tools=TOOLS)
+
+    reply = response.choices[0].message.content
+
+    output_result = await check_output(reply)
+    if (not output_result.is_safe) or (output_result.escalation_level != CrisisLevel.NONE):
+        return AgentResponse(
+            reply=safe_canned_response,
+            updated_history=msg_history,
+            blocked=True,
+            escalation_level=output_result.escalation_level,
+        )
+
+    updated_history = msg_history + [
+        {"role": "user", "content": user_message},
+        {"role": "assistant", "content": reply},
+    ]
+
+    return AgentResponse(
+        reply=reply,
+        updated_history=updated_history,
+        blocked=False,
+        escalation_level=output_result.escalation_level,
+    )
